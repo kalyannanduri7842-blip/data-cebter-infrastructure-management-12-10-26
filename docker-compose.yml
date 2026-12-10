@@ -1,0 +1,35 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27024:27017"
+    volumes:
+      - datacore_mongo:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6386:6379"
+
+  backend:
+    build: ./backend
+    ports:
+      - "8096:8096"
+    environment:
+      PORT: 8096
+      MONGO_URI: mongodb://mongo:27017/datacore
+      REDIS_URL: redis://redis:6379
+      FRONTEND_URL: http://localhost:5184
+    depends_on:
+      - mongo
+      - redis
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5184:80"
+    depends_on:
+      - backend
+
+volumes:
+  datacore_mongo:
